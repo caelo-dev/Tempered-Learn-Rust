@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tempered: Learn Rust</title>
+<style>
+:root{--bg:#0d0f12;--s1:#15181d;--s2:#1c2026;--line:#2a3039;--txt:#eceae4;--mut:#98a2ad;--temper:#9aa0a6;--acc:#e8c96a;--ok:#8fd49a;--bad:#f07171}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.6}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+.page{max-width:840px;margin:0 auto;padding:44px 20px 90px}
+section{padding:64px 0}
+.mut{color:var(--mut)}
+a{color:var(--temper)}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;background:#101215;padding:1px 5px;border-radius:4px;font-size:.92em}
+pre{background:#0b0d10;padding:14px;border-radius:10px;overflow-x:auto;font-size:13.5px;line-height:1.55;border:1px solid var(--line);margin:10px 0}
+pre code{padding:0;background:none}
+.hid{display:none!important}
+
+/* nav */
+nav.top{position:sticky;top:0;z-index:10;background:rgba(13,15,18,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:20px;height:60px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;color:var(--txt);text-decoration:none}
+.logo b{color:var(--temper)}
+.links{display:flex;gap:18px}
+.links a{color:var(--mut);text-decoration:none;font-size:14px}
+.links a:hover,.links a.on{color:var(--txt)}
+.pill{margin-left:auto;font-size:13px;color:var(--mut);border:1px solid var(--line);padding:6px 12px;border-radius:999px;white-space:nowrap}
+.pill i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--temper);margin-right:6px;box-shadow:0 0 8px var(--temper)}
+#fill{position:absolute;left:0;bottom:-1px;height:3px;width:0;background:var(--temper);transition:width .6s,background .6s}
+@media(max-width:820px){.links{display:none}}
+
+/* home */
+.hero{display:grid;gap:44px;align-items:center;padding-top:64px;padding-bottom:56px}
+@media(min-width:920px){.hero{grid-template-columns:1.05fr .95fr;padding-top:96px}}
+.eyebrow{display:inline-block;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--acc);border:1px solid #3a3322;background:#1d1a12;padding:6px 12px;border-radius:999px}
+h1{font-size:clamp(38px,6vw,64px);line-height:1.04;margin:20px 0 18px;letter-spacing:-1.5px}
+h1.ph{font-size:clamp(30px,4.6vw,46px);margin:12px 0 10px;line-height:1.1}
+.glow{background:linear-gradient(90deg,#e8c96a,#b5773a,#8b5aa8,#3f6fbf,#e8c96a);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:flow 7s linear infinite}
+@keyframes flow{to{background-position:300% 0}}
+.lead{color:var(--mut);font-size:18px;max-width:600px}
+.lead2{color:var(--mut);max-width:680px;font-size:17px;margin:0 0 30px}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin:28px 0 0}
+.btn{background:var(--temper);color:#111;padding:13px 22px;border-radius:10px;font:600 15px system-ui;text-decoration:none;border:0;cursor:pointer;display:inline-block;transition:transform .15s;box-shadow:0 10px 34px -12px var(--temper)}
+.btn:hover{transform:translateY(-2px)}
+.btn.ghost{background:transparent;color:var(--txt);border:1px solid var(--line);box-shadow:none}
+.btn-s{background:var(--temper);color:#111;border:0;padding:11px 18px;border-radius:9px;font:600 14px system-ui;cursor:pointer;margin-top:8px;text-decoration:none;display:inline-block}
+.editor{background:var(--s1);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 40px 90px -40px rgba(0,0,0,.8)}
+.ed-top{display:flex;gap:7px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line);font-size:12px;color:var(--mut)}
+.ed-top i{width:11px;height:11px;border-radius:50%;background:#2e343d}
+.ed-top span{margin-left:auto}
+.ed-body{padding:18px;font:14px/1.7 ui-monospace,Menlo,Consolas,monospace;min-height:206px;white-space:pre;color:#d6d9de;overflow:hidden}
+.ed-body:after{content:"▍";color:var(--temper);animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.ed-out{border-top:1px solid var(--line);padding:14px 18px;font:13px ui-monospace,Menlo,Consolas,monospace;color:var(--mut);min-height:52px}
+.ed-out.bad{color:var(--bad)}.ed-out.good{color:var(--ok)}
+.ingot{height:12px;border-radius:6px;margin-top:22px;background:linear-gradient(90deg,#9aa0a6,#e8c96a,#b5773a,#8b5aa8,#3f6fbf);background-size:200% 100%;animation:heat 5s ease-in-out infinite alternate}
+@keyframes heat{to{background-position:100% 0}}
+.ingot-l{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-top:8px}
+.eyebrow-s{color:var(--temper);font-size:12px;letter-spacing:1.5px;text-transform:uppercase;font-weight:600}
+h2.sec{font-size:clamp(28px,4vw,42px);letter-spacing:-1px;margin:10px 0 12px;line-height:1.1}
+h2.ph2{font-size:24px;margin:40px 0 10px}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:22px}
+.feats{display:grid;gap:16px}
+@media(min-width:760px){.feats{grid-template-columns:repeat(4,1fr)}}
+.fc{background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:20px}
+.fc .n{color:var(--temper);font-weight:700;font-size:13px;letter-spacing:1px}
+.fc h4{margin:10px 0 6px;font-size:17px}
+.fc p{margin:0;color:var(--mut);font-size:14px}
+.tracks{display:grid;gap:18px}
+@media(min-width:800px){.tracks{grid-template-columns:1fr 1fr}}
+.track{background:var(--s1);border:1px solid var(--line);border-top:3px solid var(--c);border-radius:16px;padding:22px}
+.track h3{margin:4px 0 6px;font-size:21px;letter-spacing:-.3px}
+.track p{margin:0 0 12px;color:var(--mut);font-size:15px}
+.bar2{height:6px;background:#23272e;border-radius:3px;margin:12px 0 6px;overflow:hidden}
+.bar2 i{display:block;height:100%;background:var(--c);transition:width .6s}
+.meta{font-size:12px;letter-spacing:.8px;text-transform:uppercase;color:var(--c)}
+.row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:transparent;border:0;border-top:1px solid var(--line);color:var(--txt);padding:12px 2px;font:inherit;font-size:15px;text-decoration:none}
+a.row:hover{color:var(--c)}
+.row.lock{opacity:.38;pointer-events:none}
+.row small{margin-left:auto;color:var(--mut);font-size:13px}
+.row.done small{color:var(--c)}
+.chk{width:18px;height:18px;border-radius:50%;border:2px solid #3a414b;flex:none}
+.row.done .chk{background:var(--c);border-color:var(--c)}
+.final{text-align:center;padding:90px 0}
+.final h2{font-size:clamp(30px,5vw,50px);letter-spacing:-1px;margin:12px 0 22px}
+footer{border-top:1px solid var(--line);padding:34px 0;color:var(--mut);font-size:14px}
+
+/* lessons */
+.crumbs{font-size:13px;color:var(--mut);margin-bottom:10px}
+.crumbs a{color:var(--mut)}
+.body p{line-height:1.75;margin:0 0 14px;color:#d2d6db}
+.body h3{font-size:17px;margin:26px 0 8px;color:var(--acc)}
+h4.sub{font-size:13px;letter-spacing:1.2px;text-transform:uppercase;color:var(--acc);margin:0 0 6px}
+.btns{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.res-r{padding:9px 12px;border-radius:8px;margin:6px 0;font-size:14px;background:var(--s2)}
+.res-r.pass{color:var(--ok);border-left:3px solid var(--ok)}
+.res-r.fail{color:var(--bad);border-left:3px solid var(--bad)}
+.nextbar{margin-top:30px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px}
+
+/* code editor: a text box on top, a same-sized layer behind it that draws the code, underlines and messages */
+.ed-box{position:relative;height:300px;margin-top:12px;background:#0b0d10;border:1px solid var(--line);border-radius:12px}
+.ed-layer,.ed-ta,.ed-mir{position:absolute;top:0;left:0;width:100%;height:100%;margin:0;padding:14px;border:0;font:14px/22px ui-monospace,Menlo,Consolas,monospace;tab-size:4;white-space:pre;box-sizing:border-box}
+.ed-layer{overflow:hidden;pointer-events:none;color:#d6d9de;border-radius:12px}
+.ed-ta{background:transparent;color:transparent;-webkit-text-fill-color:transparent;caret-color:var(--txt);outline:0;resize:none;overflow:auto;border-radius:12px}
+.ed-ta::selection{background:rgba(232,201,106,.28);-webkit-text-fill-color:transparent}
+.ed-mir{visibility:hidden;overflow:hidden}
+.uw{text-decoration:underline wavy #f07171;text-decoration-thickness:1.5px;text-underline-offset:4px}
+.uw.w{text-decoration-color:var(--acc)}
+.em{margin-left:16px;font:600 12.5px system-ui,sans-serif;color:var(--bad)}
+.em.w{color:var(--acc)}
+.sug{position:absolute;z-index:5;min-width:280px;max-width:440px;background:var(--s2);border:1px solid var(--line);border-radius:10px;box-shadow:0 14px 40px -10px rgba(0,0,0,.7);overflow:hidden}
+.si{display:grid;grid-template-columns:auto auto 1fr;gap:10px;align-items:center;padding:7px 12px;font-size:13px;cursor:pointer;border-bottom:1px solid var(--line)}
+.si:last-child{border-bottom:0}
+.si.on{background:#262c35}
+.si b{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:600}
+.si .mut{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px}
+.kind{font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:var(--temper)}
+
+/* setup */
+.os{display:flex;gap:8px;flex-wrap:wrap;margin:24px 0 16px}
+.os button{background:transparent;border:1px solid var(--line);color:var(--mut);padding:9px 16px;border-radius:999px;font:inherit;font-size:14px;cursor:pointer}
+.os button.on{border-color:var(--temper);color:var(--txt);background:var(--s2)}
+.steps{padding-left:22px;margin:0}
+.steps li{margin:0 0 14px;color:#d2d6db;line-height:1.7}
+.steps pre{margin:8px 0}
+
+/* games + daily */
+.two{display:grid;gap:18px}
+@media(min-width:880px){.two{grid-template-columns:1fr 1fr}}
+.opt{display:block;width:100%;text-align:left;margin:7px 0;padding:11px 14px;border-radius:10px;border:1px solid var(--line);background:var(--s2);color:var(--txt);font:inherit;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--temper)}
+.opt:disabled{cursor:default}
+.ok{border-color:#6fbf73!important;background:#1f3327!important}
+.no{border-color:#c75c5c!important;background:#3a2326!important}
+.gauge{position:relative;height:38px;background:var(--s2);border-radius:9px;margin:16px 0;border:1px solid var(--line)}
+.zone{position:absolute;top:0;bottom:0;background:rgba(232,201,106,.32);border-left:2px solid var(--acc);border-right:2px solid var(--acc)}
+.mark{position:absolute;top:-7px;bottom:-7px;width:4px;margin-left:-2px;background:#fff;border-radius:2px;box-shadow:0 0 10px #fff}
+.daily{background:linear-gradient(135deg,#221d12,#15181d 60%);border:1px solid #3d3420;border-radius:18px;padding:30px;display:grid;gap:14px}
+.daily h3{font-size:clamp(20px,2.6vw,26px);margin:0}
+.dgrid{display:grid;gap:10px}
+@media(min-width:760px){.dgrid{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+
+<nav class="top">
+  <div class="wrap">
+    <a class="logo" href="#/home">
+      <svg width="20" height="36" viewBox="0 0 40 80" aria-hidden="true"><path id="blade" d="M20 2 L30 58 L20 68 L10 58 Z" fill="#9aa0a6"/><rect x="6" y="58" width="28" height="5" rx="2" fill="#5b6470"/><rect x="17" y="63" width="6" height="15" fill="#3c2f22"/></svg>
+      Tempered<b>:Rust</b>
+    </a>
+    <div class="links">
+      <a href="#/setup" data-p="setup">Setup</a><a href="#/learn" data-p="learn">Course</a><a href="#/analyzer" data-p="analyzer">Analyzer</a><a href="#/games" data-p="games">Games</a><a href="#/daily" data-p="daily">Daily</a>
+    </div>
+    <div class="pill"><i></i><span id="pct">Cold steel</span></div>
+    <div id="fill"></div>
+  </div>
+</nav>
+
+<main id="app"></main>
+<footer><div class="wrap">Tempered: Learn Rust · a practice site, not a real compiler · progress is saved in this browser</div></footer>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const dstr=ms=>new Date(ms).toLocaleDateString('en-CA');
+const DAY=864e5;
+
+/* state (same storage key as before, so progress carries over) */
+function load(){const d={done:[],day:'',streak:0,last:'',forge:0,hunt:0,setup:false,code:{}};try{return Object.assign(d,JSON.parse(localStorage.getItem('tempered-v1')||'{}'))}catch(e){return d}}
+function save(){try{localStorage.setItem('tempered-v1',JSON.stringify(S))}catch(e){}}
+let S=load();
+
+/* temper colours: grey, straw, bronze, purple, blue */
+const ST=[[0,[154,160,166]],[.25,[232,201,106]],[.5,[181,119,58]],[.75,[139,90,168]],[1,[63,111,191]]];
+const LV=[['Straw','#e8c96a'],['Bronze','#b5773a'],['Purple','#8b5aa8'],['Blue','#3f6fbf']];
+const TT=['Fundamentals','Ownership','Data & Matching','Errors & Iterators'];
+const TD=['Variables, functions and your first programs.','Who owns a value, and how to borrow it safely.','Structs, enums, match and Option.','Result, the ? operator and iterators.'];
+function tc(p){for(let i=1;i<ST.length;i++)if(p<=ST[i][0]){const[a,A]=ST[i-1],[b,B]=ST[i],f=(p-a)/(b-a);return `rgb(${A.map((v,k)=>Math.round(v+(B[k]-v)*f)).join(',')})`}return 'rgb(63,111,191)'}
+function head(){const p=S.done.length/L.length,c=tc(p);
+  document.documentElement.style.setProperty('--temper',c);
+  $('#fill').style.width=(p*100)+'%';
+  $('#blade').setAttribute('fill',c);
+  const k=p==0?-1:Math.min(3,Math.ceil(p*4)-1);
+  $('#pct').textContent=(k<0?'Cold steel':LV[k][0]+' temper')+' · '+Math.round(p*100)+'%';}
+
+/* lessons: explanation, reference code, a starter to edit, and checks the code must pass */
+const L=[
+{t:'Your first program',lv:0,b:`<h3>What happens when you run Rust</h3><p>Rust is a compiled language. You write source files ending in <code>.rs</code>, the compiler <code>rustc</code> turns them into a program, and you run that program. Execution always starts at a function called <code>main</code>.</p><h3>Reading the line</h3><p><code>fn</code> defines a function. <code>println!</code> prints text followed by a newline. The <code>!</code> means it is a <em>macro</em>, code that generates code at compile time. Every print in Rust uses one.</p><h3>Why you type code here</h3><p>Rust is learned by writing it. Edit the box below and press <strong>Check my code</strong>. Tempered looks for the parts this lesson asks for, and the editor underlines anything that would not compile. When you set up Rust on your PC, you can paste the same code into a project and run it with <code>cargo run</code>.</p>`,r:'fn main() {\n    println!("Hello, Rust!");\n}',s:'fn main() {\n    // Print: Hello, Rust!\n}',k:[[/fn\s+main\s*\(\s*\)/,'Keep the main function.'],[/println!\s*\(\s*"Hello, Rust!"\s*\)\s*;/,'Print exactly "Hello, Rust!" with println!, ending with a semicolon.']]},
+{t:'Variables, mut and printing',lv:0,b:`<h3>Immutable by default</h3><p>In Rust, <code>let x = 5;</code> creates a variable that cannot change. This is deliberate: many bugs come from values changing when nobody expected it.</p><h3>Step 1: make it mutable</h3><p>Add <code>mut</code> when you need to reassign: <code>let mut score = 10;</code>. Then <code>score += 5;</code> adds five to it.</p><h3>Step 2: print it</h3><p>Put <code>{}</code> in the text and the value after the comma: <code>println!("{}", score);</code> prints the value in place of the braces.</p>`,r:'fn main() {\n    let mut score = 10;\n    score += 5;\n    println!("{}", score);\n}',s:'fn main() {\n    // 1. Create a mutable variable named score set to 10\n    // 2. Add 5 to score\n    // 3. Print score\n}',k:[[/let\s+mut\s+score\s*=\s*10\s*;/,'Create `let mut score = 10;`.'],[/score\s*\+=\s*5\s*;/,'Add 5 with `score += 5;`.'],[/println!\s*\(\s*"\{\}"\s*,\s*score\s*\)\s*;/,'Print it with `println!("{}", score);`.']]},
+{t:'Functions',lv:0,b:`<h3>Declaring a function</h3><p>A function starts with <code>fn</code>, then a name, parameters in parentheses, and the return type after <code>-&gt;</code>. Every parameter needs a type, because Rust does not guess them.</p><h3>Returning a value</h3><p>The last expression in a function is its return value, as long as it has no semicolon. <code>x * 2</code> returns the doubled number. Writing <code>x * 2;</code> instead would return nothing, a classic beginner mistake.</p><h3>Calling it</h3><p>Write the name with arguments, like <code>double(21)</code>. The result can be printed or stored in a variable.</p>`,r:'fn double(x: i32) -> i32 {\n    x * 2\n}\n\nfn main() {\n    println!("{}", double(21));\n}',s:'// Write a function double(x: i32) -> i32 that returns x * 2\n\nfn main() {\n    println!("{}", double(21));\n}',k:[[/fn\s+double\s*\(\s*x\s*:\s*i32\s*\)\s*->\s*i32\s*\{/,'Define `fn double(x: i32) -> i32 {`.'],[/\{[^}]*x\s*\*\s*2\s*\}/,'Return `x * 2` with no semicolon after it.'],[/fn\s+main/,'Keep fn main.']]},
+{t:'Ownership and moves',lv:1,b:`<h3>One owner at a time</h3><p>Each value has exactly one owner, the variable it is bound to. When that variable goes out of scope, Rust frees the memory automatically. There is no garbage collector pausing your program.</p><h3>Moves</h3><p>A <code>String</code> stores its text on the heap. Writing <code>let s2 = s1;</code> does not copy the text. It <strong>moves</strong> ownership to <code>s2</code>. Using <code>s1</code> afterwards is a compile error, which prevents two owners freeing the same memory.</p><h3>Your task</h3><p>Move a string from one variable to another, then print the new owner. Do not print the old name.</p>`,r:'fn main() {\n    let s1 = String::from("hi");\n    let s2 = s1;\n    println!("{}", s2);\n}',s:'fn main() {\n    let s1 = String::from("hi");\n    // Move s1 into s2, then print s2\n}',k:[[/let\s+s2\s*=\s*s1\s*;/,'Move it with `let s2 = s1;`.'],[/println!\s*\(\s*"\{\}"\s*,\s*s2\s*\)\s*;/,'Print s2.'],[/println!\s*\([^;]*\bs1\b/,'Do not print s1 after it has moved.',1]]},
+{t:'Borrowing',lv:1,b:`<h3>Lending instead of giving away</h3><p>Often a function only needs to look at a value. A <strong>reference</strong>, written <code>&amp;value</code>, borrows it. The owner keeps ownership and the value stays usable afterwards.</p><h3>The borrowing rules</h3><p>At any moment you may have many shared borrows (<code>&amp;</code>) that only read, or exactly one mutable borrow (<code>&amp;mut</code>) that can change the value. Never both at once. The compiler checks this for you.</p><h3>Your task</h3><p>Write a function that borrows a <code>String</code> and returns its length, then call it from <code>main</code> with a borrow.</p>`,r:'fn length(s: &String) -> usize {\n    s.len()\n}\n\nfn main() {\n    let s = String::from("Ferris");\n    println!("{}", length(&s));\n}',s:'fn length(s: &String) -> usize {\n    // return the length of s\n}\n\nfn main() {\n    let s = String::from("Ferris");\n    // call length with a borrow of s and print the result\n}',k:[[/fn\s+length\s*\(\s*s\s*:\s*&String\s*\)\s*->\s*usize/,'Keep the signature `fn length(s: &String) -> usize`.'],[/\bs\.len\(\)/,'Return the length with `s.len()`.'],[/length\s*\(\s*&s\s*\)/,'Call `length(&s)` to pass a borrow, not the String itself.']]},
+{t:'Structs and enums',lv:2,b:`<h3>Structs group data</h3><p>A <code>struct</code> bundles named fields into one type. You create one with <code>Blade { length_cm: 30.0 }</code> and read a field with a dot: <code>blade.length_cm</code>.</p><h3>Enums choose one option</h3><p>An <code>enum</code> lists the variants a value can be. <code>Temper::Bronze</code> is exactly one of the four. Each variant can also hold data, which makes enums very expressive.</p><h3>Your task</h3><p>Define both types, create a blade, and print its length.</p>`,r:'struct Blade {\n    length_cm: f64,\n}\n\nenum Temper {\n    Straw,\n    Bronze,\n    Purple,\n    Blue,\n}\n\nfn main() {\n    let blade = Blade { length_cm: 30.0 };\n    println!("{}", blade.length_cm);\n}',s:'// Define struct Blade with a field length_cm: f64\n// Define enum Temper with Straw, Bronze, Purple, Blue\n\nfn main() {\n    // create a Blade of 30.0 and print its length_cm\n}',k:[[/struct\s+Blade\s*\{[^}]*length_cm\s*:\s*f64/,'Define struct Blade with `length_cm: f64`.'],[/enum\s+Temper\s*\{[^}]*Blue/,'Define enum Temper with its four variants.'],[/let\s+\w+\s*=\s*Blade\s*\{/,'Create a Blade with `let blade = Blade { ... };`.'],[/\.length_cm/,'Read the field with `blade.length_cm`.']]},
+{t:'Match and Option',lv:2,b:`<h3>Rust has no null</h3><p>Many languages use <code>null</code> for "no value" and crash when someone forgets to check. Rust uses <code>Option&lt;T&gt;</code> instead: either <code>Some(value)</code> or <code>None</code>.</p><h3>match handles every case</h3><p><code>match</code> compares a value against patterns. Each arm reads <code>pattern =&gt; result</code>. The compiler insists you cover every variant, so you cannot forget <code>None</code>.</p><h3>Your task</h3><p>Match on an Option and print a message for each case.</p>`,r:'fn main() {\n    let found: Option<i32> = Some(7);\n    match found {\n        Some(n) => println!("got {}", n),\n        None => println!("nothing"),\n    }\n}',s:'fn main() {\n    let found: Option<i32> = Some(7);\n    // match found: Some(n) prints "got {}" with n, None prints "nothing"\n}',k:[[/match\s+found\s*\{/,'Start with `match found {`.'],[/Some\(\s*n\s*\)\s*=>/,'Handle `Some(n) => ...`.'],[/None\s*=>/,'Handle `None => ...`.'],[/println!\s*\(\s*"got \{\}"\s*,\s*n\s*\)/,'Print with `println!("got {}", n)`.']]},
+{t:'Results and the ? operator',lv:3,b:`<h3>Errors are values</h3><p>Functions that can fail return <code>Result&lt;T, E&gt;</code>: <code>Ok(value)</code> on success, <code>Err(error)</code> on failure. Parsing text into a number is a good example, because the text might not be a number.</p><h3>The ? shortcut</h3><p>Writing <code>?</code> after a Result means "if this is an error, return it from this function right now, otherwise unwrap the value". The function itself must return a <code>Result</code> for this to work.</p><h3>Your task</h3><p>Write a function that parses a string and doubles the number, using <code>?</code>.</p>`,r:'use std::num::ParseIntError;\n\nfn parse_double(s: &str) -> Result<i32, ParseIntError> {\n    let n = s.trim().parse::<i32>()?;\n    Ok(n * 2)\n}\n\nfn main() {\n    println!("{:?}", parse_double("21"));\n}',s:'use std::num::ParseIntError;\n\n// Write parse_double(s: &str) -> Result<i32, ParseIntError>\n// It parses s, uses ? on the parse, and returns Ok(n * 2)\n\nfn main() {\n    println!("{:?}", parse_double("21"));\n}',k:[[/fn\s+parse_double\s*\(\s*s\s*:\s*&str\s*\)\s*->\s*Result<i32,\s*ParseIntError>\s*\{/,'Define the function with that exact signature.'],[/parse::<i32>\(\)\s*\?/,'Parse with `.parse::<i32>()` and add `?` after it.'],[/Ok\(\s*\w+\s*\*\s*2\s*\)/,'Return `Ok(n * 2)`.']]},
+{t:'Iterators',lv:3,b:`<h3>Chains of work</h3><p>Iterators let you process a list without writing loop bookkeeping. <code>.iter()</code> starts walking the items, and each adapter like <code>.map()</code> describes one transformation.</p><h3>Lazy until you ask</h3><p>Nothing runs until a consumer like <code>.collect()</code> asks for the results. That one chain turns the transformations into a new collection in a single pass.</p><h3>Your task</h3><p>Double every number in a list and collect the results into a new <code>Vec</code>, then print it.</p>`,r:'fn main() {\n    let nums = vec![1, 2, 3, 4];\n    let doubled: Vec<i32> = nums.iter().map(|n| n * 2).collect();\n    println!("{:?}", doubled);\n}',s:'fn main() {\n    let nums = vec![1, 2, 3, 4];\n    // build doubled: Vec<i32> with iter, map and collect, then print it\n}',k:[[/\.iter\(\)/,'Start from `nums.iter()`.'],[/\.map\(\s*\|\s*\w+\s*\|/,'Transform each item with `.map(|n| ...)`.'],[/\.collect\s*(::<[^>]*>)?\s*\(\s*\)/,'Finish with `.collect()`.'],[/println!/,'Print the result.']]}
+];
+function firstOpen(){const i=L.findIndex((_,i)=>!S.done.includes(i));return i<0?L.length:i}
+
+/* routing */
+let demoRun=0,fOn=false;
+const PAGES={home:homePage,setup:setupPage,learn:learnPage,lesson:(a)=>lessonPage(+a||0),analyzer:analyzerPage,games:gamesPage,daily:dailyPage};
+function route(){fOn=false;
+  const parts=(location.hash.replace(/^#\/?/,'')||'home').split('/');
+  const p=parts[0] in PAGES?parts[0]:'home';
+  $('#app').innerHTML=PAGES[p](parts[1]);
+  document.querySelectorAll('.links a').forEach(a=>a.classList.toggle('on',a.dataset.p===p));
+  window.scrollTo(0,0);
+  if(p==='home')demo();
+  if(p==='setup')setupInit();
+  if(p==='lesson')lessonInit(+parts[1]||0);
+  if(p==='analyzer')editorInit(null);
+  if(p==='daily')renderDaily();
+  head();}
+window.addEventListener('hashchange',route);
+
+/* home */
+const DEMO=[
+ {code:'fn main() {\n    let s = String::from("hi");\n    let t = s;\n    println!("{}", s);\n}',out:'error[E0382]: borrow of moved value: `s`',bad:1},
+ {code:'fn main() {\n    let s = String::from("hi");\n    let t = s;\n    println!("{}", t);\n}',out:'✓ compiled · prints "hi"',bad:0}];
+let di=0;
+function demo(){const my=++demoRun;const d=DEMO[di%2];let k=0;
+  (function type(){if(my!==demoRun)return;const ed=$('#ed'),out=$('#eo');if(!ed||!out)return;
+    if(k===0){ed.textContent='';out.textContent='';out.className='ed-out'}
+    if(k<=d.code.length){ed.textContent=d.code.slice(0,k++);setTimeout(type,22)}
+    else{out.textContent=d.out;out.className='ed-out '+(d.bad?'bad':'good');di++;setTimeout(()=>{if(my===demoRun)demo()},2800)}})();}
+function homePage(){return `
+<header class="wrap hero">
+  <div>
+    <span class="eyebrow">Learn Rust by heating steel</span>
+    <h1>Get fluent in Rust,<br><span class="glow">one heat at a time.</span></h1>
+    <p class="lead">Short lessons, real code to write, checks that tell you what to fix, games that drill the borrow checker, and a daily challenge. Each lesson you finish tempers your steel from grey to straw, bronze, purple and blue.</p>
+    <div class="cta"><a class="btn" href="#/setup">Set up Rust first</a><a class="btn ghost" href="#/learn">Open the course</a></div>
+  </div>
+  <div>
+    <div class="editor"><div class="ed-top"><i></i><i></i><i></i><span>ownership.rs</span></div><div class="ed-body" id="ed"></div><div class="ed-out" id="eo"></div></div>
+    <div class="ingot"></div>
+    <div class="ingot-l"><span>grey</span><span>straw</span><span>bronze</span><span>purple</span><span>blue</span></div>
+  </div>
+</header>
+<section class="wrap" style="padding-top:20px">
+  <span class="eyebrow-s">How Tempered works</span>
+  <h2 class="sec">Four steps, in order.</h2>
+  <div class="feats" style="margin-top:26px">
+    <div class="fc"><span class="n">01</span><h4>Set up Rust</h4><p>Pick your system on the Setup page. Guides cover Arch, Fedora, Ubuntu, Debian, Windows and macOS.</p></div>
+    <div class="fc"><span class="n">02</span><h4>Read the lesson</h4><p>Each lesson explains one idea in steps, with a working example you can read first.</p></div>
+    <div class="fc"><span class="n">03</span><h4>Write the code</h4><p>Then you do it yourself in the editor. Suggestions appear at your cursor, and errors are underlined where they happen.</p></div>
+    <div class="fc"><span class="n">04</span><h4>Play and keep the streak</h4><p>Games drill the error codes, and a daily challenge keeps you coming back.</p></div>
+  </div>
+</section>
+<section class="wrap" style="padding-top:20px">
+  <span class="eyebrow-s">Your path</span>
+  <h2 class="sec">Four temper tracks, straw to blue.</h2>
+  <div class="tracks" style="margin-top:26px">${trackCards(false)}</div>
+</section>
+<section class="wrap final"><h2>Your steel is waiting.</h2><a class="btn" href="#/setup">Start with setup</a></section>`}
+
+/* course */
+function trackCards(rows){const f=firstOpen();
+  return [0,1,2,3].map(t=>{const ls=L.map((l,i)=>[l,i]).filter(([l])=>l.lv===t),dn=ls.filter(([,i])=>S.done.includes(i)).length,c=LV[t][1];
+    return `<div class="track" style="--c:${c}"><div class="meta">Track ${t+1} · ${LV[t][0]}</div><h3>${TT[t]}</h3><p>${TD[t]}</p><div class="bar2"><i style="width:${dn/ls.length*100}%"></i></div><div class="meta" style="color:var(--mut)">${dn}/${ls.length} lessons</div>${rows?ls.map(([l,i])=>{const d=S.done.includes(i),lk=i>f;return `<a class="row${d?' done':''}${lk?' lock':''}" href="#/lesson/${i}"><span class="chk"></span><span>${l.t}</span><small>${d?'done':lk?'locked':'start →'}</small></a>`}).join(''):''}</div>`}).join('');}
+function learnPage(){return `<div class="page"><span class="eyebrow-s">The course</span><h1 class="ph">Learn Rust, one lesson at a time.</h1>
+<p class="lead2">Every lesson has a short explanation, a working example, and a code box where you write the code yourself. Work through them in order. Lessons unlock as you finish the one before. New to Rust tools? Start on the <a href="#/setup">Setup page</a> to install it.</p>
+<div class="tracks">${trackCards(true)}</div></div>`}
+
+/* lesson page */
+function lessonPage(a){const i=+a,l=L[i];
+  if(!l)return `<div class="page"><p>No such lesson. <a href="#/learn">Back to the course</a></p></div>`;
+  if(i>firstOpen())return `<div class="page"><p>This lesson unlocks after the one before it. <a href="#/learn">Back to the course</a></p></div>`;
+  const code=S.code[i]??l.s;
+  return `<div class="page"><div class="crumbs"><a href="#/learn">Course</a> / ${LV[l.lv][0]} track / Lesson ${i+1} of ${L.length}</div>
+<h1 class="ph">${l.t}</h1>
+<div class="body">${l.b}</div>
+<h4 class="sub" style="margin-top:28px">Reference example</h4>
+<pre><code>${esc(l.r)}</code></pre>
+<div class="card" style="margin-top:22px">
+  <h4 class="sub">Your turn</h4>
+  <p class="mut" style="margin:0">Write the code in the box. Suggestions appear at your cursor, and errors are underlined where they happen. Then press Check my code to confirm the parts this lesson asks for.</p>
+  ${editorHTML(code)}
+  <div class="btns"><button class="btn-s" id="chk">Check my code</button><button class="btn ghost" id="rst" style="padding:10px 16px;font-size:14px">Reset</button></div>
+  <div id="res"></div>
+</div></div>`}
+function lessonInit(i){const l=L[i];if(!l||!$('#code'))return;
+  editorInit(v=>{S.code[i]=v;save()});
+  $('#rst').onclick=()=>{$('#code').value=l.s;delete S.code[i];save();edUpdate()};
+  $('#chk').onclick=()=>{const src=$('#code').value;
+    const res=l.k.map(([re,m,neg])=>({ok:re.test(src)!==!!neg,m}));
+    const errs=diags(src).filter(x=>x.e);
+    const all=res.every(r=>r.ok)&&!errs.length;
+    let h=res.map(r=>`<div class="res-r ${r.ok?'pass':'fail'}">${r.ok?'✓':'✗'} ${r.m}</div>`).join('');
+    if(errs.length)h+=`<div class="res-r fail">✗ The editor still underlines ${errs.length} error${errs.length>1?'s':''}. Fix ${errs.length>1?'them':'it'} first.</div>`;
+    if(all){if(!S.done.includes(i)){S.done.push(i);save()}head();
+      h+=`<div class="res-r pass" style="font-weight:600">Lesson complete. Your steel takes more heat.</div>
+<div class="nextbar"><a class="btn" href="${i<L.length-1?'#/lesson/'+(i+1):'#/learn'}">${i<L.length-1?'Next lesson →':'Back to the course'}</a><a href="#/learn">All lessons</a></div>`;}
+    $('#res').innerHTML=h;};}
+
+/* setup */
+const OS=[
+{n:'Arch',s:['Install rustup from the official repositories: <pre><code>sudo pacman -S rustup</code></pre>','Install the stable toolchain. The first run downloads the compiler, so give it a minute: <pre><code>rustup default stable</code></pre>','Make sure a C linker is present, since Rust uses one to build programs: <pre><code>sudo pacman -S base-devel</code></pre>']},
+{n:'Fedora',s:['Install rustup: <pre><code>sudo dnf install rustup</code></pre>','Run the installer and press Enter to accept the default install: <pre><code>rustup-init</code></pre>','Fedora normally includes a linker. If a later build complains about a missing linker, install gcc: <pre><code>sudo dnf install gcc</code></pre>']},
+{n:'Ubuntu',s:['Install the build tools and curl: <pre><code>sudo apt update &amp;&amp; sudo apt install build-essential curl</code></pre>','Install rustup with the official script, then press 1 to accept the default: <pre><code>curl --proto \'=https\' --tlsv1.2 -sSf https://sh.rustup.rs | sh</code></pre>','Load Cargo into your current terminal, or open a new one: <pre><code>source "$HOME/.cargo/env"</code></pre>Avoid <code>apt install rustc</code> for learning. Apt packages are usually several versions behind.']},
+{n:'Debian',s:['Install the build tools and curl: <pre><code>sudo apt update &amp;&amp; sudo apt install build-essential curl</code></pre>','Install rustup with the official script, then press 1 to accept the default: <pre><code>curl --proto \'=https\' --tlsv1.2 -sSf https://sh.rustup.rs | sh</code></pre>','Load Cargo into your current terminal, or open a new one: <pre><code>source "$HOME/.cargo/env"</code></pre>Debian packages Rust versions that are often old, so use rustup rather than the apt package.']},
+{n:'Windows',s:['Install the Microsoft C++ build tools. In the Visual Studio Build Tools installer, select the "Desktop development with C++" workload. Rust needs this linker on Windows.','Install rustup. Either download rustup-init.exe from rustup.rs, or run: <pre><code>winget install Rustlang.Rustup</code></pre>','Run rustup-init and press 1 for the default install. Then open a new terminal so the PATH change takes effect.']},
+{n:'macOS',s:['Install the command line tools, which include the linker: <pre><code>xcode-select --install</code></pre>','Install rustup with the official script, then press 1 for the default install: <pre><code>curl --proto \'=https\' --tlsv1.2 -sSf https://sh.rustup.rs | sh</code></pre>Homebrew users can run <code>brew install rustup</code>, then <code>rustup-init</code>.','Load Cargo into your current terminal, or open a new one: <pre><code>source "$HOME/.cargo/env"</code></pre>']}];
+function showOS(k){document.querySelectorAll('#os button').forEach((b,j)=>b.classList.toggle('on',j===k));
+  $('#steps').innerHTML=`<h4 class="sub">${OS[k].n}</h4><ol class="steps">${OS[k].s.map(x=>`<li>${x}</li>`).join('')}</ol>`;}
+function setupPage(){return `<div class="page"><span class="eyebrow-s">Setup</span><h1 class="ph">Set up Rust on your PC</h1>
+<p class="lead2">Rust is installed with <strong>rustup</strong>, the official installer. It gives you <code>rustc</code>, the compiler, and <code>cargo</code>, the build tool that creates projects and runs them. Pick your system below.</p>
+<div class="os" id="os">${OS.map((o,k)=>`<button data-k="${k}">${o.n}</button>`).join('')}</div>
+<div class="card" id="steps"></div>
+<h2 class="ph2">Check that it works</h2>
+<ol class="steps">
+<li>Open a new terminal and print the versions: <pre><code>rustc --version
+cargo --version</code></pre>Both should print a version number. If you get "command not found", open a new terminal, or run <code>source "$HOME/.cargo/env"</code> first.</li>
+<li>Make your first project, then run it: <pre><code>cargo new tempered_hello
+cd tempered_hello
+cargo run</code></pre>You should see "Hello, world!" printed.</li>
+<li>Run a lesson's code. Open <code>src/main.rs</code>, replace its contents with the lesson's code, and run <code>cargo run</code> again.</li>
+<li>Add the editor helper. Run <pre><code>rustup component add rust-analyzer</code></pre>then install the rust-analyzer extension in VS Code, or the Rust plugin for your editor. You get hover types, completions and inline errors.</li>
+<li>No install yet? The official playground at <code>play.rust-lang.org</code> runs Rust in your browser.</li>
+</ol>
+<h2 class="ph2">Done with setup?</h2>
+<button class="btn-s" id="sdone">${S.setup?'Setup marked complete ✓':"I'm set up, mark it done"}</button>
+<p class="mut" id="sinfo" style="margin-top:12px"></p>
+<div class="nextbar"><a class="btn" href="#/learn">Start the course →</a></div></div>`}
+function setupInit(){
+  const ua=navigator.userAgent,k=/Win/.test(ua)?4:/Mac/.test(ua)?5:2;showOS(k);
+  document.querySelectorAll('#os button').forEach(b=>b.onclick=()=>showOS(+b.dataset.k));
+  $('#sdone').onclick=()=>{S.setup=true;save();$('#sdone').textContent='Setup marked complete ✓';$('#sinfo').textContent='Next, open the course and write your first program.'};}
+
+/* ---------- code editor ---------- */
+const DOC={push_str:'Append a string slice to this String.',pop:'Remove and return the last item, as an Option.',iter_mut:'Borrow the items mutably, one by one.',first:'Get the first item, if any.',last:'Get the last item, if any.',contains:'True if the value is found.',insert:'Insert an item at an index.',remove:'Remove the item at an index.',sort:'Sort the items in place.',chars:'Iterate over the characters.',split_whitespace:'Iterate over whitespace-separated words.',to_uppercase:'Return an uppercase copy.',to_lowercase:'Return a lowercase copy.',abs:'Absolute value.',pow:'Raise to an integer power.',powi:'Raise to an integer power.',sqrt:'Square root.',max:'The larger of two values.',min:'The smaller of two values.',then:'Some(value) if true, otherwise None.',unwrap_or:'Get the value, or a default.',is_some:'True if this is Some.',is_none:'True if this is None.',expect:'Get the value, or panic with this message.',is_ok:'True if this is Ok.',is_err:'True if this is Err.',map_err:'Transform the error value.',ok:'Convert the Result into an Option.',as_str:'View as a string slice.',parse:'Parse the text into a value.'};
+const LSP=[['fn','kw','Declare a function.'],['let','kw','Bind a variable; immutable unless mut.'],['mut','kw','Makes a binding mutable.'],['struct','kw','Define a struct type.'],['enum','kw','Define an enum type.'],['impl','kw','Implement methods or traits for a type.'],['match','kw','Pattern-match a value; must cover all cases.'],['if','kw','Conditional branch.'],['for','kw','Loop over an iterator: for x in items.'],['while','kw','Loop while a condition holds.'],['return','kw','Return early from a function.'],['use','kw','Bring a path into scope.'],['println!','mac','Print to stdout with a newline. {} is a placeholder.'],['format!','mac','Build a String from format arguments.'],['vec!','mac','Create a Vec from a list of values.'],['print!','mac','Print to stdout without a newline.'],['eprintln!','mac','Print to stderr with a newline.'],['panic!','mac','Stop the program with a message.'],['String','ty','Owned, growable UTF-8 text on the heap.'],['Vec','ty','Growable list of one type.'],['Option','ty','Some(value) or None.'],['Result','ty','Ok(value) or Err(error).'],['i32','ty','32-bit signed integer, the default integer type.'],['usize','ty','Unsigned pointer-sized integer, used for lengths and indexes.'],['f64','ty','64-bit floating point number.'],['bool','ty','true or false.'],['Some','con','Option variant holding a value.'],['None','con','Option variant meaning no value.'],['Ok','con','Result variant for success.'],['Err','con','Result variant for failure.'],['String::from','con','Create a String from a &str.'],['Vec::new','con','Create an empty Vec.'],['len','m','Number of items or bytes. Returns usize.'],['push','m','Add an item to the end of a Vec or String.'],['iter','m','Borrow items one by one as an iterator.'],['map','m','Transform each item with a closure.'],['filter','m','Keep items where the closure returns true.'],['collect','m','Gather iterator items into a collection.'],['sum','m','Add all items together.'],['clone','m','Make a deep copy of a value.'],['unwrap','m','Get the value, or panic on None or Err.'],['trim','m','Remove leading and trailing whitespace.'],['parse','m','Convert text into a number or other type.'],['to_string','m','Convert to an owned String.'],['is_empty','m','True when there are no items.']];
+const ITEMS=LSP.map(([l,k,d])=>({l,k,d}));
+const METHODS={String:['len','push','push_str','pop','trim','is_empty','chars','to_string','clone','as_str','contains','split_whitespace','to_uppercase','to_lowercase'],Vec:['len','push','pop','iter','iter_mut','is_empty','first','last','contains','clone','insert','remove','sort'],'&str':['len','trim','parse','to_string','chars','split_whitespace','is_empty','contains','to_uppercase','to_lowercase'],i32:['abs','pow','to_string','clone','max','min'],f64:['sqrt','abs','powi','to_string','clone','max','min'],bool:['then','to_string','clone'],Option:['unwrap','unwrap_or','is_some','is_none','map','clone'],Result:['unwrap','expect','unwrap_or','is_ok','is_err','map_err','ok']};
+const SNIP={'println!':'println!("|")','print!':'print!("|")','eprintln!':'eprintln!("|")','format!':'format!("|")','panic!':'panic!("|")','vec!':'vec![|]','String::from':'String::from("|")','Vec::new':'Vec::new(|)','Some':'Some(|)','Ok':'Ok(|)','Err':'Err(|)'};
+let CUR=[],SEL=0;
+
+/* replace string contents and comments with spaces, keeping every position, so the checks never read text inside them */
+function mask(src){let o='',q=false,cm=false;
+  for(let i=0;i<src.length;i++){const ch=src[i];
+    if(cm){if(ch==='\n'){cm=false;o+='\n'}else o+=' ';continue}
+    if(q){if(ch==='\\'){o+='  ';i++;continue}if(ch==='"'){q=false;o+='"';continue}o+=ch==='\n'?'\n':' ';continue}
+    if(ch==='/'&&src[i+1]==='/'){cm=true;o+='  ';i++;continue}
+    if(ch==='"'){q=true;o+='"';continue}
+    o+=ch}
+  return o}
+function typeOf(r,syms){r=(r||'').replace(/;\s*$/,'').trim();
+  if(/^"/.test(r))return '&str';
+  if(/^(String::(from|new)|format!)/.test(r)||/\.to_string\(\)$/.test(r))return 'String';
+  if(/^(vec!|Vec::new)/.test(r))return 'Vec';
+  if(/^-?\d+$/.test(r))return 'i32';
+  if(/^-?\d+\.\d+$/.test(r))return 'f64';
+  if(/^(true|false)$/.test(r))return 'bool';
+  if(/^(Some\(|None$)/.test(r))return 'Option';
+  if(/\.parse::<\w+>\(\)/.test(r))return 'Result';
+  if(/^[a-z_]\w*$/.test(r)){const s=[...syms].reverse().find(x=>x.n===r);if(s)return s.t}
+  return undefined;}
+/* names visible before line index `upto`, respecting blocks */
+function scan(src,upto){const syms=[];let depth=0;
+  src.split('\n').slice(0,upto).forEach((ln,i)=>{const m=ln.match(/^\s*let\s+(mut\s+)?([a-z_]\w*)\s*(?::\s*([^=]+?))?\s*=\s*(.*?)\s*;?\s*$/);
+    if(m)syms.push({n:m[2],t:m[3]?m[3].trim().replace(/<.*$/,''):typeOf(m[4],syms),mut:!!m[1],d:depth,ln:i+1});
+    for(const c of ln){if(c==='{')depth++;else if(c==='}'){depth--;while(syms.length&&syms[syms.length-1].d>depth)syms.pop()}}});
+  return syms;}
+function delimErrs(m){const out=[],st=[],pairs={')':'(',']':'[','}':'{'};let line=1,col=0;
+  for(const ch of m){if(ch==='\n'){line++;col=0;continue}
+    if('([{'.includes(ch))st.push({ch,line,col});
+    else if(')]}'.includes(ch)){const t=st.pop();if(!t||t.ch!==pairs[ch])out.push({e:1,c:'',msg:'mismatched closing delimiter `'+ch+'`',n:line,c0:col,c1:col+1})}
+    col++}
+  st.forEach(t=>out.push({e:1,c:'',msg:'this file contains an unclosed delimiter',n:t.line,c0:t.col,c1:t.col+1}));
+  return out;}
+/* the checks: each diagnostic has a line, the columns to underline, a rustc-style code and a short message */
+function diags(src){
+  const m=mask(src),ls=m.split('\n'),ol=src.split('\n'),out=delimErrs(m),known=new Set(),moved={};
+  for(const x of m.matchAll(/([a-z_]\w*)\s*:|\(\s*([a-z_]\w*)\s*\)\s*=>|\|\s*([a-z_]\w*)\s*\||\bfor\s+([a-z_]\w*)\s+in\b|\bfn\s+([a-z_]\w*)/g))known.add(x[1]||x[2]||x[3]||x[4]||x[5]);
+  ls.forEach((ln,i)=>{const n=i+1,syms=scan(m,i),look=x=>[...syms].reverse().find(y=>y.n===x)||{},
+    add=(e,c,msg,w)=>{const k=w?ln.search(new RegExp('\\b'+w+'\\b')):-1,st=k<0?Math.max(0,ln.search(/\S/)):k,en=k<0?ln.trimEnd().length:k+w.length;out.push({e,c,msg,n,c0:st,c1:Math.max(en,st+1)})};
+    const am=ln.match(/^\s*([a-z_]\w*)\s*[-+*\/]?=(?!=)/);
+    if(am&&look(am[1]).n&&!look(am[1]).mut)add(1,'E0384','cannot assign twice to immutable variable `'+am[1]+'`',am[1]);
+    for(const v in moved){if(!new RegExp('\\b'+v+'\\b').test(ln))continue;
+      if(new RegExp('^\\s*'+v+'\\s*=(?!=)').test(ln)){delete moved[v];continue}
+      add(1,'E0382','borrow of moved value: `'+v+'` (moved on line '+moved[v]+')',v);delete moved[v]}
+    const lm=ln.match(/^\s*let\s+(?:mut\s+)?[a-z_]\w*\s*(?::[^=]+)?=\s*([a-z_]\w*)\s*;/);
+    if(lm&&['String','Vec'].includes(look(lm[1]).t))moved[lm[1]]=n;
+    for(const c of ln.matchAll(/\b([a-z_]\w*)\(\s*([a-z_]\w*)\s*\)/g))if(['String','Vec'].includes(look(c[2]).t))moved[c[2]]=n;
+    const tm=ln.match(/let\s+\w+\s*:\s*(i32|u32|i64|u64|usize|f64|bool)\s*=\s*"/);
+    if(tm)add(1,'E0308','mismatched types: expected `'+tm[1]+'`, found `&str`',null);
+    if(/let\s+\w+\s*:\s*String\s*=\s*-?\d/.test(ln))add(1,'E0308','mismatched types: expected `String`, found integer',null);
+    const pm=ln.match(/(?:println|print|format)!\s*\((.*)\)/);
+    if(pm)pm[1].split(',').slice(1).forEach(a=>{a=a.trim();if(/^[a-z_]\w*$/.test(a)&&!syms.some(s=>s.n===a)&&!known.has(a))add(1,'E0425','cannot find value `'+a+'` in this scope',a)});
+    if(/(^|[^!\w])println\s*\(/.test(ln))add(1,'E0425','cannot find function `println` in this scope','println');
+    if(/\.unwrap\(\)/.test(ln))add(0,'','`unwrap()` panics if the value is an error','unwrap');
+  });
+  if(!/\bfn\s+main\b/.test(m))out.push({e:0,c:'',msg:'no `main` function found in this file',n:1,c0:0,c1:Math.max(1,ol[0].length)});
+  return out;}
+
+function editorHTML(code){return `<div class="ed-box" id="box"><div class="ed-layer" id="elay"></div><textarea id="code" class="ed-ta" wrap="off" spellcheck="false">${esc(code)}</textarea><div class="ed-mir" id="mir"></div><div class="sug hid" id="sug"></div></div>`}
+function paintLayer(){const src=$('#code').value,ds=diags(src),ls=src.split('\n');
+  $('#elay').innerHTML=ls.map((ln,i)=>{const n=i+1,here=ds.filter(d=>d.n===n);
+    if(!here.length)return esc(ln);
+    const d=here[0],c0=Math.min(ln.length,Math.max(0,d.c0)),c1=Math.max(c0+1,d.c1);
+    return esc(ln.slice(0,c0))+`<span class="uw ${d.e?'':'w'}">${esc(ln.slice(c0,c1)||' ')}</span>`+esc(ln.slice(c1))+
+      here.map(x=>`<span class="em ${x.e?'':'w'}">${x.e?'error':'warning'}${x.c?'['+x.c+']':''}: ${esc(x.msg)}</span>`).join('')}).join('\n')+'\n';}
+function getItems(ta){const v=ta.value,pre=v.slice(0,ta.selectionStart),cur=pre.slice(pre.lastIndexOf('\n')+1);
+  if(cur.includes('//')||(pre.match(/"/g)||[]).length%2)return[];
+  const L0=pre.split('\n').length-1,dot=pre.match(/(\w+)\.(\w*)$/),w=pre.match(/(\w+!?)$/);
+  if(!dot&&!w)return[];
+  const syms=scan(mask(v),L0);
+  if(dot){const s=[...syms].reverse().find(x=>x.n===dot[1]),names=s&&METHODS[s.t];
+    const pool=names?names.map(n=>({l:n,k:'m',d:(ITEMS.find(x=>x.l===n)||{}).d||DOC[n]||''})):ITEMS.filter(x=>x.k==='m');
+    return pool.filter(x=>x.l.startsWith(dot[2])&&x.l!==dot[2]).slice(0,8)}
+  const p=w[1],seen=new Map();syms.forEach(s=>seen.set(s.n,s));
+  const locs=[...seen.values()].map(s=>({l:s.n,k:'loc',d:(s.t?s.t+' · ':'')+'declared on line '+s.ln}));
+  const fns=[...new Set([...mask(v).matchAll(/\b(?:fn|struct|enum)\s+([A-Za-z_]\w*)/g)].map(m=>m[1]))].map(n=>({l:n,k:'loc',d:'Defined in this file.'}));
+  return [...locs,...fns,...ITEMS.filter(x=>x.k!=='m')].filter(x=>x.l.toLowerCase().startsWith(p.toLowerCase())&&x.l!==p).slice(0,8);}
+function paintSug(){$('#sug').innerHTML=CUR.map((x,i)=>`<div class="si${i===SEL?' on':''}" data-i="${i}"><b>${x.l}</b><span class="kind">${x.k==='loc'?'local':x.k==='m'?'method':x.k}</span><span class="mut">${esc(x.d||'')}</span></div>`).join('');}
+function hideSug(){CUR=[];$('#sug').classList.add('hid')}
+/* the popup sits at the caret: a hidden copy of the text ends with a marker whose position is the caret's */
+function showSug(){const ta=$('#code'),box=$('#sug');CUR=getItems(ta);SEL=0;
+  if(!CUR.length){box.classList.add('hid');return}
+  paintSug();
+  const m=$('#mir');m.textContent=ta.value.slice(0,ta.selectionStart);
+  const mk=document.createElement('span');mk.textContent='\u200b';m.appendChild(mk);
+  box.style.left=Math.max(0,Math.min(mk.offsetLeft-ta.scrollLeft,$('#box').clientWidth-300))+'px';
+  box.style.top=(mk.offsetTop-ta.scrollTop+24)+'px';
+  box.classList.remove('hid');}
+function edUpdate(){paintLayer();showSug()}
+function insertText(t){const ta=$('#code'),s=ta.selectionStart,e=ta.selectionEnd;ta.value=ta.value.slice(0,s)+t+ta.value.slice(e);ta.setSelectionRange(s+t.length,s+t.length);ta.dispatchEvent(new Event('input'))}
+function accept(it){const ta=$('#code');if(!it)return;
+  const pre=ta.value.slice(0,ta.selectionStart),k=pre.match(/(\w*!?)$/)[1],st=ta.selectionStart-k.length,tpl=SNIP[it.l]||(it.k==='m'?it.l+'(|)':it.l),ins=tpl.replace('|','');
+  ta.value=ta.value.slice(0,st)+ins+ta.value.slice(ta.selectionEnd);const cut=tpl.indexOf('|'),c=st+(cut<0?ins.length:cut);
+  ta.setSelectionRange(c,c);ta.dispatchEvent(new Event('input'));ta.focus()}
+function editorInit(onChange){const ta=$('#code'),lay=$('#elay');
+  ta.oninput=()=>{if(onChange)onChange(ta.value);edUpdate()};
+  ta.onscroll=()=>{lay.scrollTop=ta.scrollTop;lay.scrollLeft=ta.scrollLeft;showSug()};
+  ta.onclick=hideSug;
+  ta.onkeydown=e=>{const open=CUR.length>0;
+    if(open&&(e.key==='ArrowDown'||e.key==='ArrowUp')){e.preventDefault();SEL=(SEL+(e.key==='ArrowDown'?1:-1)+CUR.length)%CUR.length;paintSug();return}
+    if(open&&(e.key==='Enter'||e.key==='Tab')){e.preventDefault();accept(CUR[SEL]);return}
+    if(open&&e.key==='Escape'){e.preventDefault();hideSug();return}
+    if(e.key==='Tab'){e.preventDefault();insertText('    ');return}
+    if(e.key==='Enter'){e.preventDefault();const line=ta.value.slice(0,ta.selectionStart).split('\n').pop();insertText('\n'+line.match(/^\s*/)[0]+(/\{\s*$/.test(line)?'    ':''))}};
+  $('#sug').onmousedown=e=>{const d=e.target.closest('.si');if(d){e.preventDefault();accept(CUR[+d.dataset.i])}};
+  edUpdate();}
+
+/* games */
+const H=[
+{s:'let s = String::from("hi");\nlet t = s;\nprintln!("{}", s);',a:'E0382',o:['E0382','E0384','E0308','E0502']},
+{s:'let x = 5;\nx = 6;',a:'E0384',o:['E0308','E0384','E0425','E0106']},
+{s:'let n: i32 = "42";',a:'E0308',o:['E0277','E0308','E0599','E0384']},
+{s:'let mut v = vec![1];\nlet first = &v[0];\nv.push(2);\nprintln!("{}", first);',a:'E0502',o:['E0499','E0502','E0382','E0106']},
+{s:'fn longest(a: &str, b: &str) -> &str {\n    if a.len() > b.len() { a } else { b }\n}',a:'E0106',o:['E0106','E0425','E0308','E0502']},
+{s:'fn main() {\n    println!("{}", total);\n}',a:'E0425',o:['E0599','E0277','E0425','E0382']}];
+let HO,hi=0,hs=0;
+function gamesPage(){return `<div class="page"><span class="eyebrow-s">Games</span><h1 class="ph">Drill the errors until they feel obvious.</h1>
+<p class="lead2">Quick rounds that reward reflexes. Your best scores are saved in this browser.</p>
+<div class="two">
+<div class="card"><h3 style="margin:0 0 6px;font-size:20px">Error Hunt</h3><p class="mut" style="margin:0 0 6px">Read the snippet and name the rustc error code. Six rounds.</p><div id="hbox"><button class="btn-s" onclick="huntStart()">Start</button></div></div>
+<div class="card"><h3 style="margin:0 0 6px;font-size:20px">Forge Strike</h3><p class="mut" style="margin:0 0 6px">Strike while the marker sits in the glowing temper window. The window narrows each round.</p><div id="fbox"><button class="btn-s" onclick="forgeStart()">Light the forge</button></div></div>
+</div></div>`}
+function huntStart(){hi=0;hs=0;HO=H.map(x=>({...x,o:[...x.o].sort(()=>Math.random()-.5)})).sort(()=>Math.random()-.5);huntShow()}
+function huntShow(){const box=$('#hbox');if(!box)return;
+  if(hi>=HO.length){if(hs>S.hunt){S.hunt=hs;save()}
+    box.innerHTML=`<p>Score <b>${hs}/${H.length}</b>. Best: ${S.hunt}.</p><button class="btn-s" onclick="huntStart()">Play again</button>`;return}
+  const q=HO[hi];
+  box.innerHTML=`<p class="mut" style="margin:0">Round ${hi+1}/${H.length} · score ${hs} · best ${S.hunt}</p><pre><code>${esc(q.s)}</code></pre><p style="margin:0 0 4px">Which error code?</p>${q.o.map(o=>`<button class="opt" data-c="${o}">${o}</button>`).join('')}<p id="hf" class="mut"></p>`;
+  box.onclick=e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;
+    const ok=b.dataset.c===q.a;box.querySelectorAll('.opt').forEach(x=>x.disabled=true);
+    b.classList.add(ok?'ok':'no');if(ok)hs++;
+    $('#hf').textContent=ok?'Nice catch!':'It was '+q.a+'.';
+    setTimeout(()=>{hi++;huntShow()},1100)};}
+
+let fr=0,fs=0,fc=.5,fw=.16,fsp=1,fpos=0;
+function forgeStart(){fr=0;fs=0;forgeRound()}
+function forgeRound(){const box=$('#fbox');if(!box)return;
+  if(fr>=5){fOn=false;if(fs>S.forge){S.forge=fs;save()}
+    box.innerHTML=`<p>You landed <b>${fs}/5</b> perfect strikes. Best: ${S.forge}.</p><button class="btn-s" onclick="forgeStart()">Forge again</button>`;return}
+  fc=.2+Math.random()*.6;fw=.16-fr*.02;fsp=1.1+fr*.3;fOn=true;
+  box.innerHTML=`<p class="mut" style="margin:0">Strike ${fr+1}/5 · perfect ${fs} · best ${S.forge}</p><div class="gauge"><div class="zone" style="left:${(fc-fw/2)*100}%;width:${fw*100}%"></div><div class="mark" id="mk"></div></div><button class="btn-s" id="st">Strike!</button><p id="ff" class="mut">Hit the glowing window while the steel is hot.</p>`;
+  $('#st').onclick=strike;requestAnimationFrame(tick);}
+function tick(now){if(!fOn)return;const x=((now/1000)*fsp)%2;fpos=x<1?x:2-x;const m=$('#mk');if(m)m.style.left=(fpos*100)+'%';requestAnimationFrame(tick)}
+function strike(){if(!fOn)return;fOn=false;const hit=Math.abs(fpos-fc)<=fw/2;if(hit)fs++;
+  $('#ff').textContent=hit?'Perfect temper!':fpos<fc?'Too cold: the steel needs more heat':'Too hot: you overshot the window';
+  fr++;setTimeout(forgeRound,900);}
+
+/* analyzer page: the same editor, with a sample that has errors */
+const EX='fn main() {\n    let name = String::from("Ferris");\n    let greeting = name;\n    println!("{}", name);\n\n    let count = 0;\n    count += 1;\n    let total = "3".parse::<i32>().unwrap();\n    println("{}", count);\n}';
+function analyzerPage(){return `<div class="page"><span class="eyebrow-s">Analyzer</span><h1 class="ph">Write code and see errors where they happen.</h1>
+<p class="lead2">Type in the editor. Suggestions appear at your cursor, and problems are underlined in the code with the message written at the end of the line. This is a built-in, rule-based checker, not the real rust-analyzer, which understands your whole project and its types.</p>
+<div class="card">${editorHTML(EX)}</div></div>`}
+
+/* daily */
+const DQ=[
+{q:'Which keyword makes a binding reassignable?',o:['let','mut','var','const'],a:1},
+{q:'What does &mut v create?',o:['A copy of v','A mutable reference to v','A new Vec','A raw pointer'],a:1},
+{q:'Which trait does {:?} format with?',o:['Display','Debug','Clone','Copy'],a:1},
+{q:'What does None represent in Option?',o:['An error','A value that is absent','Zero','An empty string'],a:1},
+{q:'Which type is a growable, heap-allocated string?',o:['&str','String','char','[u8]'],a:1},
+{q:'What does ? do with an Err inside a function?',o:['Panics','Returns the Err early from the function','Ignores it','Converts it to None'],a:1},
+{q:'How many owners can a value have at once in safe Rust?',o:['Zero','Exactly one','Any number','Two at most'],a:1}];
+function dailyPage(){return `<div class="page"><span class="eyebrow-s">Daily challenge</span><h1 class="ph">One question. Every day.</h1>
+<p class="lead2">A fresh question each day keeps your streak alive. Answer it and the flame stays lit.</p><div class="daily" id="daily-box"></div></div>`}
+function renderDaily(){const box=$('#daily-box');if(!box)return;
+  const now=Date.now(),t=dstr(now),y=dstr(now-DAY),q=DQ[Math.floor(now/DAY)%DQ.length],done=S.day===t;
+  const streak=(S.last===t||S.last===y)?S.streak:0;
+  box.innerHTML=`<div class="meta" style="color:var(--acc)">${t} · streak ${streak} day${streak==1?'':'s'}</div><h3>${q.q}</h3>${done?'<p class="mut" style="margin:0">Done for today. Come back tomorrow for the next one.</p>':`<div class="dgrid" id="dopts">${q.o.map((o,k)=>`<button class="opt" data-k="${k}">${o}</button>`).join('')}</div><p class="mut" id="df" style="margin:0"></p>`}`;
+  if(!done)$('#dopts').onclick=e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;
+    if(+b.dataset.k===q.a){b.classList.add('ok');document.querySelectorAll('#dopts .opt').forEach(x=>x.disabled=true);
+      S.streak=S.last===y?S.streak+1:(S.last===t?S.streak:1);S.last=t;S.day=t;save();
+      $('#df').textContent='Correct! Streak: '+S.streak+'.';setTimeout(()=>renderDaily(),1200)}
+    else{b.classList.add('no');b.disabled=true;$('#df').textContent='Not that one, try another.'}};}
+
+/* start */
+route();
+</script>
+</body>
+</html>
